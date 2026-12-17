@@ -18,7 +18,7 @@ Turing = "fce5fe82-541a-59a6-adf8-730c64b5f9a0"
 
 [compat]
 AbstractMCMC = "5.13"
-AdvancedHMC = "0.8.6"
+AdvancedHMC = "0.9"
 Bijectors = "0.15.17, 0.16"
 Distributions = "0.25"
 DynamicPPL = "0.42"

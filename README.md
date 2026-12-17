@@ -78,10 +78,32 @@ samples = AbstractMCMC.sample(
     initial_params=initial_θ,
     progress=true, # Optional: Show a progress bar
 )
-
-# `samples` now contains the MCMC chain. You can analyze it using packages
-# like StatsPlots.jl, ArviZ.jl, or MCMCChains.jl.
 ```
+
+To retain named parameters and sampler diagnostics, request `SamplingOutput`:
+
+```julia
+output = AbstractMCMC.sample(
+    model,
+    sampler,
+    n_samples;
+    n_adapts=n_adapts,
+    initial_params=initial_θ,
+    discard_initial=n_adapts,
+    chain_type=AbstractMCMC.SamplingOutput,
+    param_names=[Symbol(:θ_, i) for i in 1:D],
+)
+draw = output.samples[1, 1]
+draw.parameters.θ_1
+draw.stats.lp
+output.iterations
+```
+
+Rows of `output.samples` are iterations and columns are chains. Each draw contains
+`parameters`, a named tuple (default names `param_1`, `param_2`, …), and `stats`,
+which contains `lp` and all transition diagnostics. The optional `bijector` transforms
+parameter values; `lp` remains the log density in the sampled coordinates.
+Without `chain_type`, the default remains a vector of transitions.
 
 For more advanced usage, please refer to the [docs](https://turinglang.org/AdvancedHMC.jl/dev/get_started/).
 

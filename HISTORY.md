@@ -1,5 +1,9 @@
 # AdvancedHMC Changelog
 
+## 0.9.0
+
+  - Replace `chain_type=MCMCChains.Chains` with `chain_type=AbstractMCMC.SamplingOutput`; requires AbstractMCMC 5.17 or later. Named parameter values and sampler diagnostics are available in each draw as `parameters` and `stats`.
+
 ## 0.8.8
 
   - The leapfrog integrator fuses its momentum and position updates into single broadcasts, so each update allocates one vector instead of two. Results are unchanged.

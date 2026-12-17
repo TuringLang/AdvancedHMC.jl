@@ -206,6 +206,32 @@ function AbstractMCMC.step(
     return Transition(t.z, tstat), newstate
 end
 
+function AbstractMCMC.bundle_samples(
+    ts::Vector{<:Transition},
+    model::AbstractMCMC.AbstractModel,
+    sampler::AbstractMCMC.AbstractSampler,
+    state,
+    chain_type::Type{<:AbstractMCMC.SamplingOutput};
+    param_names=missing,
+    bijector=identity,
+    kwargs...,
+)
+    names = if ismissing(param_names)
+        ntuple(i -> Symbol(:param_, i), length(bijector(first(ts).z.θ)))
+    else
+        Tuple(Symbol.(param_names))
+    end
+    samples = map(ts) do t
+        (
+            parameters=NamedTuple{names}(Tuple(bijector(t.z.θ))),
+            stats=merge((lp=t.z.ℓπ.value,), stat(t)),
+        )
+    end
+    return AbstractMCMC.bundle_samples(
+        samples, model, sampler, state, chain_type; kwargs...
+    )
+end
+
 ################
 ### Callback ###
 ################
