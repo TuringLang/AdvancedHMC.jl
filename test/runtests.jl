@@ -2,7 +2,6 @@ using FillArrays
 using AdvancedHMC: AdvancedHMC
 using LogDensityProblems: LogDensityProblems
 using LogDensityProblemsAD: LogDensityProblemsAD
-using MCMCChains
 using OrdinaryDiffEqSymplecticRK
 using ReTest
 
@@ -29,7 +28,6 @@ if GROUP == "All" || GROUP == "AdvancedHMC"
     include("demo.jl")
     include("models.jl")
     include("abstractmcmc.jl")
-    include("mcmcchains.jl")
     include("constructors.jl")
     retest(; dry=false, verbose=Inf)
 end

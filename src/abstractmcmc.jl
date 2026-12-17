@@ -206,6 +206,35 @@ function AbstractMCMC.step(
     return Transition(t.z, tstat), newstate
 end
 
+function AbstractMCMC.bundle_samples(
+    ts::Vector{<:Transition},
+    model::AbstractMCMC.AbstractModel,
+    sampler::AbstractMCMC.AbstractSampler,
+    state,
+    chain_type::Type{<:AbstractMCMC.SamplingOutput};
+    param_names=missing,
+    bijector=identity,
+    kwargs...,
+)
+    names = if ismissing(param_names)
+        [Symbol(:param_, i) for i in 1:length(bijector(first(ts).z.θ))]
+    else
+        vec(Symbol[Symbol(n) for n in param_names])
+    end
+    samples = map(ts) do t
+        params = bijector(t.z.θ)
+        length(params) == length(names) || throw(
+            ArgumentError(
+                "expected $(length(params)) parameter names, got $(length(names))"
+            ),
+        )
+        (params=params, param_names=names, stats=merge((lp=t.z.ℓπ.value,), stat(t)))
+    end
+    return AbstractMCMC.bundle_samples(
+        samples, model, sampler, state, chain_type; kwargs...
+    )
+end
+
 ################
 ### Callback ###
 ################
