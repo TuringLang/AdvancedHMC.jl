@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-  - Replace `chain_type=MCMCChains.Chains` with `chain_type=AbstractMCMC.SamplingOutput`; requires AbstractMCMC 5.17 or later. Each draw contains parameter values in `params`, shared `param_names`, and sampler diagnostics in `stats`. For a single chain, `Chains(stack(d -> d.params, vec(output.samples); dims=1), first(output.samples).param_names)` rebuilds an MCMCChains chain.
+  - Replace `chain_type=MCMCChains.Chains` with `chain_type=AbstractMCMC.SamplingOutput`; requires AbstractMCMC 5.17 or later. Each draw contains parameter values in `params`, shared `param_names`, and sampler diagnostics in `stats`. For a single chain, `Chains(stack(d -> d.params, vec(output.samples); dims=1), first(output.samples).param_names)` builds an MCMCChains chain of the parameters.
 
 ## 0.8.8
 
