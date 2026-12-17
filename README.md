@@ -94,13 +94,13 @@ output = AbstractMCMC.sample(
     param_names=[Symbol(:θ_, i) for i in 1:D],
 )
 draw = output.samples[1, 1]
-draw.parameters.θ_1
+draw.params.θ_1
 draw.stats.lp
 output.iterations
 ```
 
 Rows of `output.samples` are iterations and columns are chains. Each draw contains
-`parameters`, a named tuple (default names `param_1`, `param_2`, …), and `stats`,
+`params`, a named tuple (default names `param_1`, `param_2`, …), and `stats`,
 which contains `lp` and all transition diagnostics. The optional `bijector` transforms
 parameter values; `lp` remains the log density in the sampled coordinates.
 Without `chain_type`, the default remains a vector of transitions.

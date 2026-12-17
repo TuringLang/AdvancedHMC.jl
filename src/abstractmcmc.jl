@@ -223,7 +223,7 @@ function AbstractMCMC.bundle_samples(
     end
     samples = map(ts) do t
         (
-            parameters=NamedTuple{names}(Tuple(bijector(t.z.θ))),
+            params=NamedTuple{names}(Tuple(bijector(t.z.θ))),
             stats=merge((lp=t.z.ℓπ.value,), stat(t)),
         )
     end
