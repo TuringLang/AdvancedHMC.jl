@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-  - Replace `chain_type=MCMCChains.Chains` with `chain_type=AbstractMCMC.SamplingOutput`; requires AbstractMCMC 5.17 or later. Named parameter values and sampler diagnostics are available in each draw as `params` and `stats`.
+  - Replace `chain_type=MCMCChains.Chains` with `chain_type=AbstractMCMC.SamplingOutput`; requires AbstractMCMC 5.17 or later. Each draw contains parameter values in `params`, shared `param_names`, and sampler diagnostics in `stats`.
 
 ## 0.8.8
 

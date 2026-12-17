@@ -217,15 +217,18 @@ function AbstractMCMC.bundle_samples(
     kwargs...,
 )
     names = if ismissing(param_names)
-        ntuple(i -> Symbol(:param_, i), length(bijector(first(ts).z.θ)))
+        [Symbol(:param_, i) for i in 1:length(bijector(first(ts).z.θ))]
     else
-        Tuple(Symbol.(param_names))
+        vec(Symbol[Symbol(n) for n in param_names])
     end
     samples = map(ts) do t
-        (
-            params=NamedTuple{names}(Tuple(bijector(t.z.θ))),
-            stats=merge((lp=t.z.ℓπ.value,), stat(t)),
+        params = bijector(t.z.θ)
+        length(params) == length(names) || throw(
+            ArgumentError(
+                "expected $(length(params)) parameter names, got $(length(names))"
+            ),
         )
+        (params=params, param_names=names, stats=merge((lp=t.z.ℓπ.value,), stat(t)))
     end
     return AbstractMCMC.bundle_samples(
         samples, model, sampler, state, chain_type; kwargs...

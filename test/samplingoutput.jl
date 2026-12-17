@@ -24,17 +24,20 @@ using ReTest, Random, AdvancedHMC, ForwardDiff, AbstractMCMC
     @test output.iterations == 4:2:8
     @test output.sampling_stats[1] isa AbstractMCMC.SamplingStats
     @test output.sampler_states[1].i == 8
+    @test keys(output.samples[1]) == (:params, :param_names, :stats)
+    @test output.samples[1].param_names isa Vector{Symbol}
+    @test output.samples[1].param_names == [:variance, :lp]
+    @test all(draw -> draw.param_names === output.samples[1].param_names, output.samples)
     for (draw, t) in zip(output.samples, raw[4:2:8])
-        @test keys(draw.params) == (:variance, :lp)
-        @test collect(values(draw.params)) == invlink_gdemo(t.z.θ)
+        @test draw.params == invlink_gdemo(t.z.θ)
         @test draw.stats == merge((lp=t.z.ℓπ.value,), AdvancedHMC.stat(t))
     end
 
     default = AbstractMCMC.bundle_samples(
         raw, model, sampler, nothing, AbstractMCMC.SamplingOutput
     )
-    @test keys(default.samples[1].params) == (:param_1, :param_2)
-    @test collect(values(default.samples[1].params)) == raw[1].z.θ
+    @test default.samples[1].param_names == [:param_1, :param_2]
+    @test all(draw.params === t.z.θ for (draw, t) in zip(default.samples, raw))
     transformed = AbstractMCMC.bundle_samples(
         raw,
         model,
@@ -43,9 +46,17 @@ using ReTest, Random, AdvancedHMC, ForwardDiff, AbstractMCMC
         AbstractMCMC.SamplingOutput;
         bijector=θ -> vcat(θ, sum(θ)),
     )
-    @test keys(transformed.samples[1].params) == (:param_1, :param_2, :param_3)
-    @test collect(values(transformed.samples[1].params)) ==
-        vcat(raw[1].z.θ, sum(raw[1].z.θ))
+    @test transformed.samples[1].param_names == [:param_1, :param_2, :param_3]
+    @test transformed.samples[1].params == vcat(raw[1].z.θ, sum(raw[1].z.θ))
+    @test_throws ArgumentError AbstractMCMC.bundle_samples(
+        raw,
+        model,
+        sampler,
+        nothing,
+        AbstractMCMC.SamplingOutput;
+        param_names=[:x, :y],
+        bijector=θ -> vcat(θ, sum(θ)),
+    )
 
     ensemble = AbstractMCMC.sample(
         MersenneTwister(1),
@@ -64,6 +75,6 @@ using ReTest, Random, AdvancedHMC, ForwardDiff, AbstractMCMC
     )
     @test size(ensemble.samples) == (3, 2)
     @test ensemble.iterations == 4:2:8
-    @test all(draw -> keys(draw.params) == (:x, :y), ensemble.samples)
+    @test all(draw -> draw.param_names == [:x, :y], ensemble.samples)
     @test all(s -> s.i == 8, ensemble.sampler_states)
 end

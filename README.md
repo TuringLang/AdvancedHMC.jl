@@ -80,7 +80,7 @@ samples = AbstractMCMC.sample(
 )
 ```
 
-To retain named parameters and sampler diagnostics, request `SamplingOutput`:
+To retain parameter names and sampler diagnostics, request `SamplingOutput`:
 
 ```julia
 output = AbstractMCMC.sample(
@@ -94,15 +94,23 @@ output = AbstractMCMC.sample(
     param_names=[Symbol(:θ_, i) for i in 1:D],
 )
 draw = output.samples[1, 1]
-draw.params.θ_1
+draw.params[findfirst(==(:θ_1), draw.param_names)]
 draw.stats.lp
 output.iterations
 ```
 
 Rows of `output.samples` are iterations and columns are chains. Each draw contains
-`params`, a named tuple (default names `param_1`, `param_2`, …), and `stats`,
-which contains `lp` and all transition diagnostics. The optional `bijector` transforms
-parameter values; `lp` remains the log density in the sampled coordinates.
+`params`, the parameter container after the optional `bijector` transformation;
+`param_names`, a `Vector{Symbol}` shared by all draws in each chain; and `stats`,
+which contains `lp` and all transition diagnostics. Default names are `param_1`,
+`param_2`, …; use `param_names` to supply one name per parameter element.
+Replace MCMCChains access such as `chain[:θ_1]` with the lookup above for each draw, or use
+`Dict(zip(draw.param_names, draw.params))`. Parameter vectors and matrices retain
+their shape; matrix names follow linear indexing. If a user `bijector` returns a
+`NamedTuple`, `params` retains its own keys, which may differ from `param_names`.
+With the default `bijector`, draws share storage with the sampler's retained arrays.
+Treat shared names and parameter arrays as read-only. The `lp` value remains the
+log density in the sampled coordinates.
 Without `chain_type`, the default remains a vector of transitions.
 
 For more advanced usage, please refer to the [docs](https://turinglang.org/AdvancedHMC.jl/dev/get_started/).
