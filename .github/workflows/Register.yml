@@ -1,0 +1,11 @@
+name: Register
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -f body='@JuliaRegistrator register'
+        env:
+          GH_TOKEN: ${{ github.token }}
