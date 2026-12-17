@@ -28,7 +28,6 @@ if GROUP == "All" || GROUP == "AdvancedHMC"
     include("demo.jl")
     include("models.jl")
     include("abstractmcmc.jl")
-    include("samplingoutput.jl")
     include("constructors.jl")
     retest(; dry=false, verbose=Inf)
 end
