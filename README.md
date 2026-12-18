@@ -30,7 +30,7 @@ Pkg.add("AdvancedHMC")
 Here's a basic example demonstrating how to sample from a target distribution (a standard multivariate normal) using the No-U-Turn Sampler (NUTS).
 
 ```julia
-using AdvancedHMC, AbstractMCMC
+using AdvancedHMC, AbstractMCMC, MCMCChains
 using LogDensityProblems, LogDensityProblemsAD, ADTypes # For defining the target distribution & its gradient
 using ForwardDiff # An example AD backend
 using Random # For initial parameters
@@ -76,11 +76,12 @@ samples = AbstractMCMC.sample(
     n_adapts + n_samples;
     n_adapts=n_adapts,
     initial_params=initial_θ,
+    chain_type=Chains2,
     progress=true, # Optional: Show a progress bar
 )
 
-# `samples` now contains the MCMC chain. You can analyze it using packages
-# like StatsPlots.jl, ArviZ.jl, or MCMCChains.jl.
+# MCMCChains summarises and plots `samples` directly.
+summarystats(samples)
 ```
 
 For more advanced usage, please refer to the [docs](https://turinglang.org/AdvancedHMC.jl/dev/get_started/).

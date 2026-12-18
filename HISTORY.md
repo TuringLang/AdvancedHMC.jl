@@ -1,8 +1,12 @@
 # AdvancedHMC Changelog
 
+## 0.9.1
+
+  - With MCMCChains 8.2 loaded, `sample(...; chain_type=Chains2)` returns a chain that `summarystats` and `plot` accept directly. Code reading draws directly uses `draw.params.values` and `draw.params.names` in place of `draw.params` and `draw.param_names` ([#545](https://github.com/TuringLang/AdvancedHMC.jl/pull/545)).
+
 ## 0.9.0
 
-  - Drop the MCMCChains extension and with it the MCMCChains dependency: use `chain_type=AbstractMCMC.SamplingOutput` (AbstractMCMC ≥ 5.17) instead of `chain_type=MCMCChains.Chains`. Each draw holds `params`, shared `param_names` and `stats`. For one chain, `Chains(stack(d -> d.params, vec(output.samples); dims=1), first(output.samples).param_names)` gives a `Chains` of the parameters; MCMCChains 8.1 also wraps the output as `SamplingOutputChains(output)` (AbstractMCMC ≥ 5.18), with summaries and plots planned.
+  - Drop the MCMCChains extension and with it the MCMCChains dependency; requires AbstractMCMC 5.17. Replace `chain_type=MCMCChains.Chains` with `chain_type=Chains2` (MCMCChains 8.2, from AdvancedHMC 0.9.1), or with `chain_type=AbstractMCMC.SamplingOutput` to sample without MCMCChains.
 
 ## 0.8.8
 

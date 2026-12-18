@@ -23,7 +23,7 @@ Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
 
 [compat]
 ADTypes = "1.22.1"
-AbstractMCMC = "5.17"
+AbstractMCMC = "5.20"
 AdvancedHMC = "0.9"
 Aqua = "0.8.16"
 Bijectors = "0.16.2"

@@ -57,19 +57,20 @@ using Statistics: mean
             discard_initial=2,
         )
         @test output.iterations == 3:5
-        @test [(d.params, d.param_names, d.stats) for d in vec(output.samples)] == [
+        @test [(d.params.values, d.params.names, d.stats) for d in vec(output.samples)] == [
             (
                 bijector(t.z.θ),
                 [:param_1, :param_2, :param_3],
                 merge((lp=t.z.ℓπ.value,), AdvancedHMC.stat(t)),
             ) for t in raw[3:5]
         ]
-        @test all(d -> d.param_names === first(output.samples).param_names, output.samples)
+        @test eltype(output.samples) <: ParamsWithStats{<:NamedTuple{(:values, :names)}}
+        @test all(d -> d.params.names === output[1, 1].params.names, output.samples)
 
         bundle(; kwargs...) = AbstractMCMC.bundle_samples(
             raw, model, hmc, nothing, AbstractMCMC.SamplingOutput; bijector, kwargs...
         )
-        @test first(bundle(; param_names=["x" "y" "z"]).samples).param_names == [:x, :y, :z]
+        @test bundle(; param_names=["x" "y" "z"])[1, 1].params.names == [:x, :y, :z]
         @test_throws ArgumentError("expected 3 parameter names, got 2") bundle(;
             param_names=[:x, :y]
         )
