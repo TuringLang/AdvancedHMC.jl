@@ -64,17 +64,17 @@ sampler = NUTS(0.8) # Target acceptance probability δ=0.8
 n_adapts, n_samples = 2_000, 1_000
 
 # 4. Run the sampler!
-#    We use the AbstractMCMC.jl interface.
-#    Provide the model, sampler, total number of steps, and adaptation steps.
-#    An initial parameter vector `initial_θ` is also required.
+#    AbstractMCMC counts the draws to keep. Discard the adaptation steps
+#    so that only the 1,000 post-warmup draws enter the summary.
 initial_θ = randn(D)
 
 samples = AbstractMCMC.sample(
     Random.default_rng(),
     model,
     sampler,
-    n_adapts + n_samples;
+    n_samples;
     n_adapts=n_adapts,
+    discard_initial=n_adapts,
     initial_params=initial_θ,
     chain_type=Chains2,
     progress=true, # Optional: Show a progress bar
