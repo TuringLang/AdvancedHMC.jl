@@ -228,7 +228,9 @@ function AbstractMCMC.bundle_samples(
                 "expected $(length(params)) parameter names, got $(length(names))"
             ),
         )
-        (params=params, param_names=names, stats=merge((lp=t.z.ℓπ.value,), stat(t)))
+        AbstractMCMC.ParamsWithStats(
+            (values=params, names=names), merge((lp=t.z.ℓπ.value,), stat(t))
+        )
     end
     return AbstractMCMC.bundle_samples(
         samples, model, sampler, state, chain_type; kwargs...

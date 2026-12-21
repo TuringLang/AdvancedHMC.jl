@@ -86,7 +86,7 @@ Users can also use the `AbstractMCMC` interface to sample, which is also used in
 In order to show how this is done let us start from our previous example where we defined a `LogTargetDensity`, `ℓπ`.
 
 ```julia
-using AbstractMCMC, LogDensityProblemsAD
+using AbstractMCMC, LogDensityProblemsAD, MCMCChains
 
 # Wrap the previous LogTargetDensity as LogDensityModel 
 # where ℓπ::LogTargetDensity
@@ -100,8 +100,14 @@ sampler = HMCSampler(kernel, metric, adaptor)
 
 # Now sample
 samples = AbstractMCMC.sample(
-    model, sampler, n_adapts + n_samples; n_adapts=n_adapts, initial_params=initial_θ
+    model,
+    sampler,
+    n_adapts + n_samples;
+    n_adapts=n_adapts,
+    initial_params=initial_θ,
+    chain_type=Chains2,
 )
+summarystats(samples)
 ```
 
 ## Convenience Constructors
