@@ -177,4 +177,28 @@ using Statistics: mean
     @test mapreduce(*, samples1, samples2) do s1, s2
         s1.z.θ == s2.z.θ
     end # Equivalent to using all, check that all samples are equal
+
+    @testset "progress keyword with MCMCThreads (#472)" begin
+        options = (n_adapts=0, initial_params=[θ_init, θ_init], verbose=false)
+        for progress in (true, false, :perchain, :overall, :none)
+            chains = AbstractMCMC.sample(
+                rng, model, nuts, MCMCThreads(), 10, 2; progress=progress, options...
+            )
+            @test length(chains) == 2
+        end
+
+        # with a custom callback, each chain gets AbstractMCMC's progress object
+        chains = AbstractMCMC.sample(
+            rng,
+            model,
+            nuts,
+            MCMCThreads(),
+            10,
+            2;
+            progress=true,
+            callback=(args...; kwargs...) -> nothing,
+            options...,
+        )
+        @test length(chains) == 2
+    end
 end

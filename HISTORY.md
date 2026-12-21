@@ -1,5 +1,9 @@
 # AdvancedHMC Changelog
 
+## 0.9.1
+
+  - `sample` with `MCMCThreads()` accepts `progress=:perchain`, `:overall` and `:none`, like AbstractMCMC. Sampling several chains with a custom `callback` no longer fails.
+
 ## 0.9.0
 
   - Drop the MCMCChains extension and with it the MCMCChains dependency: use `chain_type=AbstractMCMC.SamplingOutput` (AbstractMCMC ≥ 5.17) instead of `chain_type=MCMCChains.Chains`. Each draw holds `params`, shared `param_names` and `stats`. For one chain, `Chains(stack(d -> d.params, vec(output.samples); dims=1), first(output.samples).param_names)` gives a `Chains` of the parameters; MCMCChains 8.1 also wraps the output as `SamplingOutputChains(output)` (AbstractMCMC ≥ 5.18), with summaries and plots planned.

@@ -56,7 +56,7 @@ function AbstractMCMC.sample(
     sampler::AbstractHMCSampler,
     N::Integer;
     n_adapts::Int=min(div(N, 10), 1_000),
-    progress::Bool=true,
+    progress::Union{Bool,AbstractMCMC.AbstractProgressKwarg}=true,
     verbose::Bool=false,
     callback=nothing,
     kwargs...,
@@ -70,8 +70,13 @@ function AbstractMCMC.sample(
     end
 
     if callback === nothing
-        callback = HMCProgressCallback(N; progress=progress, verbose=verbose)
-        progress = false # don't use AMCMC's progress-funtionality
+        if progress isa Bool
+            callback = HMCProgressCallback(N; progress=progress, verbose=verbose)
+            progress = false # don't use AMCMC's progress-funtionality
+        else
+            # e.g. a per-chain progress bar from `MCMCThreads`
+            callback = HMCProgressCallback(N; progress=false, verbose=verbose)
+        end
     end
 
     return AbstractMCMC.mcmcsample(
@@ -95,7 +100,7 @@ function AbstractMCMC.sample(
     N::Integer,
     nchains::Integer;
     n_adapts::Int=min(div(N, 10), 1_000),
-    progress::Bool=true,
+    progress::Union{Bool,Symbol}=true,
     verbose::Bool=false,
     callback=nothing,
     kwargs...,
@@ -109,8 +114,13 @@ function AbstractMCMC.sample(
     end
 
     if callback === nothing
-        callback = HMCProgressCallback(N; progress=progress, verbose=verbose)
-        progress = false # don't use AMCMC's progress-funtionality
+        if progress isa Bool
+            callback = HMCProgressCallback(N; progress=progress, verbose=verbose)
+            progress = false # don't use AMCMC's progress-funtionality
+        else
+            # e.g. `:perchain`: leave the progress bars to AbstractMCMC
+            callback = HMCProgressCallback(N; progress=false, verbose=verbose)
+        end
     end
 
     return AbstractMCMC.mcmcsample(
