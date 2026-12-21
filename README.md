@@ -80,7 +80,8 @@ samples = AbstractMCMC.sample(
     progress=true, # Optional: Show a progress bar
 )
 
-# MCMCChains summarises and plots `samples` directly.
+# `samples` now contains the MCMC chain. You can analyse it using packages
+# like StatsPlots.jl, ArviZ.jl, or MCMCChains.jl. We use MCMCChains.jl here. 
 summarystats(samples)
 ```
 
