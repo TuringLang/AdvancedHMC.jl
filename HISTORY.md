@@ -1,5 +1,9 @@
 # AdvancedHMC Changelog
 
+## 0.9.2
+
+  - Fixed a minor issue in `find_good_stepsize` ([#525](https://github.com/TuringLang/AdvancedHMC.jl/pull/525)).
+
 ## 0.9.1
 
   - With MCMCChains 8.2 loaded, `sample(...; chain_type=Chains2)` returns a chain that `summarystats` and `plot` accept directly. Code reading draws directly uses `draw.params.values` and `draw.params.names` in place of `draw.params` and `draw.param_names` ([#545](https://github.com/TuringLang/AdvancedHMC.jl/pull/545)).
