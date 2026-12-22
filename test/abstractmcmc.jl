@@ -41,6 +41,41 @@ using Statistics: mean
         @test AbstractMCMC.getparams(new_state) == new_θ
     end
 
+    @testset "SamplingOutput contents" begin
+        options = (initial_params=zeros(2), n_adapts=0, progress=false, verbose=false)
+        # Changes the length, so names must be counted after `bijector`.
+        bijector = θ -> vcat(θ, sum(θ))
+        raw = AbstractMCMC.sample(MersenneTwister(1), model, hmc, 5; options...)
+        output = AbstractMCMC.sample(
+            MersenneTwister(1),
+            model,
+            hmc,
+            3;
+            options...,
+            chain_type=AbstractMCMC.SamplingOutput,
+            bijector,
+            discard_initial=2,
+        )
+        @test output.iterations == 3:5
+        @test [(d.params.values, d.params.names, d.stats) for d in vec(output.samples)] == [
+            (
+                bijector(t.z.θ),
+                [:param_1, :param_2, :param_3],
+                merge((lp=t.z.ℓπ.value,), AdvancedHMC.stat(t)),
+            ) for t in raw[3:5]
+        ]
+        @test eltype(output.samples) <: ParamsWithStats{<:NamedTuple{(:values, :names)}}
+        @test all(d -> d.params.names === output[1, 1].params.names, output.samples)
+
+        bundle(; kwargs...) = AbstractMCMC.bundle_samples(
+            raw, model, hmc, nothing, AbstractMCMC.SamplingOutput; bijector, kwargs...
+        )
+        @test bundle(; param_names=["x" "y" "z"])[1, 1].params.names == [:x, :y, :z]
+        @test_throws ArgumentError("expected 3 parameter names, got 2") bundle(;
+            param_names=[:x, :y]
+        )
+    end
+
     samples_nuts = AbstractMCMC.sample(
         rng,
         model,
@@ -76,14 +111,9 @@ using Statistics: mean
         verbose=false,
     )
 
-    # Transform back to original space.
-    # NOTE: We're not correcting for the `logabsdetjac` here since, but
-    # we're only interested in the mean it doesn't matter.
-    for t in samples_nuts
-        t.z.θ .= invlink_gdemo(t.z.θ)
-    end
+    # Repeated transitions can share parameter arrays; transform without mutation.
     m_est_nuts = mean(samples_nuts[(n_adapts + 1):end]) do t
-        t.z.θ
+        invlink_gdemo(t.z.θ)
     end
 
     @test m_est_nuts ≈ [49 / 24, 7 / 6] atol = RNDATOL
@@ -99,14 +129,8 @@ using Statistics: mean
         verbose=false,
     )
 
-    # Transform back to original space.
-    # NOTE: We're not correcting for the `logabsdetjac` here since, but
-    # we're only interested in the mean it doesn't matter.
-    for t in samples_hmc
-        t.z.θ .= invlink_gdemo(t.z.θ)
-    end
     m_est_hmc = mean(samples_hmc) do t
-        t.z.θ
+        invlink_gdemo(t.z.θ)
     end
 
     @test m_est_hmc ≈ [49 / 24, 7 / 6] atol = RNDATOL
@@ -122,14 +146,8 @@ using Statistics: mean
         verbose=false,
     )
 
-    # Transform back to original space.
-    # NOTE: We're not correcting for the `logabsdetjac` here since, but
-    # we're only interested in the mean it doesn't matter.
-    for t in samples_custom
-        t.z.θ .= invlink_gdemo(t.z.θ)
-    end
     m_est_custom = mean(samples_custom[(n_adapts + 1):end]) do t
-        t.z.θ
+        invlink_gdemo(t.z.θ)
     end
 
     @test m_est_custom ≈ [49 / 24, 7 / 6] atol = RNDATOL

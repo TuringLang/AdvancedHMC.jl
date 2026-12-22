@@ -1,9 +1,16 @@
 # AdvancedHMC Changelog
 
+## 0.9.1
+
+  - With MCMCChains 8.2 loaded, `sample(...; chain_type=Chains2)` returns a chain that `summarystats` and `plot` accept directly. Code reading draws directly uses `draw.params.values` and `draw.params.names` in place of `draw.params` and `draw.param_names` ([#545](https://github.com/TuringLang/AdvancedHMC.jl/pull/545)).
+
+## 0.9.0
+
+  - Drop the MCMCChains extension and with it the MCMCChains dependency; requires AbstractMCMC 5.17. Replace `chain_type=MCMCChains.Chains` with `chain_type=Chains2` (MCMCChains 8.2, from AdvancedHMC 0.9.1), or with `chain_type=AbstractMCMC.SamplingOutput` to sample without MCMCChains.
+
 ## 0.8.8
 
-  - Fixes `find_good_stepsize` evaluating the current step size rather than the next candidate
-    in its crossing loop, which left the bisection interval above the acceptance-probability crossing.
+  - The leapfrog integrator fuses its momentum and position updates into single broadcasts, so each update allocates one vector instead of two. Results are unchanged.
 
 ## 0.8.7
 
