@@ -65,16 +65,17 @@ n_adapts, n_samples = 2_000, 1_000
 
 # 4. Run the sampler!
 #    We use the AbstractMCMC.jl interface.
-#    Provide the model, sampler, total number of steps, and adaptation steps.
-#    An initial parameter vector `initial_θ` is also required.
+#    Provide the model, sampler, number of samples to keep, and adaptation steps.
+#    An initial parameter vector `initial_θ` is optional.
 initial_θ = randn(D)
 
 samples = AbstractMCMC.sample(
     Random.default_rng(),
     model,
     sampler,
-    n_adapts + n_samples;
+    n_samples;
     n_adapts=n_adapts,
+    discard_initial=n_adapts,
     initial_params=initial_θ,
     chain_type=Chains2,
     progress=true, # Optional: Show a progress bar
