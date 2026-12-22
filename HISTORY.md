@@ -2,7 +2,7 @@
 
 ## 0.9.2
 
-  - `find_good_stepsize` could return a step size with an acceptance rate outside its 0.25 to 0.75 target, because its crossing loop tested the current step size instead of the next one ([#525](https://github.com/TuringLang/AdvancedHMC.jl/pull/525)).
+  - Fixed a minor issue in `find_good_stepsize` ([#525](https://github.com/TuringLang/AdvancedHMC.jl/pull/525)).
 
 ## 0.9.1
 
